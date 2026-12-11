@@ -1,6 +1,6 @@
 {
   "name": "관세법 기출 채점",
-  "short_name": "관세법 채점",
+  "short_name": "관세01장",
   "description": "관세법 기출문제를 오프라인에서 풀고 채점하는 앱",
   "lang": "ko",
   "start_url": "./",
