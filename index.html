@@ -28,9 +28,9 @@ button:focus-visible{outline:3px solid var(--omr);outline-offset:2px}
 </head>
 <body>
 <style>
-.wrap{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 120px;display:grid;gap:24px;grid-template-areas:'a' 'm' 'b'}
-.side{grid-area:a}.side2{grid-area:b}main{grid-area:m}
-@media(min-width:900px){.wrap{grid-template-columns:minmax(0,380px) minmax(0,1fr);grid-template-areas:'a m' 'b m';grid-template-rows:auto 1fr;align-items:start;column-gap:32px}}
+.wrap{max-width:980px;margin:0 auto;padding:20px max(4vw,16px) 120px;display:grid;gap:24px;grid-template-areas:'h' 'm' 'a' 'b'}
+.ttl{grid-area:h;margin:0}.side{grid-area:a}.side2{grid-area:b;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}.side2 .stats{grid-column:1/-1}
+@media(max-width:640px){.side2{grid-template-columns:minmax(0,1fr)}}
 h1{font-size:clamp(28px,4vw,38px);line-height:1.08;letter-spacing:-.02em;margin:0 0 4px;font-weight:700}
 .sub{color:var(--mute);margin:0 0 16px;font-size:15px}
 .card{background:var(--paper);border:1.5px solid var(--omr2);border-radius:14px;padding:16px}
@@ -51,58 +51,7 @@ h1{font-size:clamp(28px,4vw,38px);line-height:1.08;letter-spacing:-.02em;margin:
 .empty{color:var(--mute);font-size:14px;padding:8px 0}
 </style>
 <div class="wrap">
-<aside class="side">
-  <h1>관세법 기출 채점</h1>
-  <p class="sub">제1장 총칙 · 72문제 · 오프라인에서도 풀 수 있어요 <span id="offl"></span></p>
-  <div class="card">
-    <div class="omrhead"><span>답안지</span><span><b id="solved">0</b> / <span id="total">72</span> 풀이 · 정답률 <b id="rate">–</b></span></div>
-    <div class="chips" id="secChips" role="group" aria-label="단원"></div>
-    <div class="chips" id="modeChips" role="group" aria-label="필터"></div>
-    <div class="grid" id="grid"></div>
-    <div class="legend"><span><i></i>안 푼 문제</span><span><i style="background:var(--ok);border-color:var(--ok)"></i>맞힘</span><span><i style="background:var(--bad);border-color:var(--bad)"></i>틀림</span><span><i style="background:#f2b705;border-color:#f2b705"></i>별표</span></div>
-  </div>
-</aside>
-<aside class="side2">
-  <style>
-  .stats{margin-top:0}
-  .stats h2,.pat h2{font-size:17px;margin:0 0 10px}
-  .row{display:grid;grid-template-columns:9.2em minmax(0,1fr) 4.6em;gap:10px;align-items:center;font-size:14px;margin-bottom:8px}
-  .bar{height:10px;border-radius:5px;background:var(--omr2);overflow:hidden}.bar span{display:block;height:100%;background:var(--ink)}
-  .row .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mute)}
-  .pat{margin-top:16px}
-  .btn{border:1.5px solid var(--ink);background:var(--bg);border-radius:10px;padding:10px 16px;min-height:44px;font-weight:500}
-  .btn.pri{background:var(--ink);color:var(--bg)}
-  .btn:disabled{opacity:.45;cursor:default}
-  .ai{white-space:pre-wrap;font-size:15px;margin-top:10px}
-  .note{font-size:13px;color:var(--mute);margin:8px 0 0}
-  </style>
-  <div class="card stats"><h2>단원별 정답률</h2><div id="stats"></div><p class="note">가장 최근에 푼 결과 기준이에요.</p>
-    <div style="margin-top:14px;border-top:1px dashed var(--omr2);padding-top:12px">
-      <button class="btn" id="rsToggle">처음부터 다시 풀기</button>
-      <div id="rsBox" hidden style="margin-top:12px">
-        <p class="note" style="margin:0 0 8px">고른 범위의 풀이 기록을 지우고 안 푼 상태로 되돌려요.</p>
-        <div style="display:grid;gap:6px;font-size:15px">
-          <label><input type="radio" name="rsScope" value="0" checked> 전체 72문제</label>
-          <label id="rsSecLab"><input type="radio" name="rsScope" value="sec"> <span id="rsSecName">현재 단원</span>만</label>
-          <label><input type="checkbox" id="rsStar" checked> 별표는 남기기</label>
-        </div>
-        <div class="actions" style="margin-top:10px"><button class="btn pri" id="rsGo">초기화</button><button class="btn" id="rsCancel">취소</button></div>
-      </div>
-      <p class="note" id="rsMsg" aria-live="polite"></p>
-    </div>
-  </div>
-  <div class="card pat"><h2>오답 분석은 온라인에서</h2>
-    <p class="note" style="margin:0 0 10px">Claude 오답 분석은 인터넷이 될 때만 쓸 수 있어요. 아래 "기록 코드 복사"를 누른 뒤 claude.ai 페이지의 "기록 가져오기"에 붙여 넣으면, 여기서 푼 기록으로 바로 분석을 받을 수 있어요.</p>
-    <a class="btn" style="display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)" href="https://claude.ai/artifact/Qwki56tp1NskD1fwtGVZRF" target="_blank" rel="noopener">claude.ai 페이지 열기</a>
-  </div>
-  <div class="card pat" id="xfer"><h2>기록 옮기기</h2>
-    <p class="note" style="margin:0 0 10px">태블릿 오프라인 앱과 이 페이지의 풀이 기록을 주고받아요. 한쪽에서 기록 코드를 복사해 다른 쪽에 붙여 넣으면, 문제마다 더 최근 기록으로 합쳐져요.</p>
-    <div class="actions"><button class="btn" id="expBtn">기록 코드 복사</button><button class="btn" id="fileBtn">파일로 저장</button><button class="btn" id="impToggle">기록 가져오기</button></div>
-    <div id="impBox" hidden style="margin-top:10px"><textarea id="impText" rows="4" placeholder="복사한 기록 코드를 여기에 붙여 넣어요" style="width:100%;font:14px/1.5 inherit;border:1.5px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink)"></textarea><div class="actions" style="margin-top:8px"><button class="btn pri" id="impBtn">합치기</button><label class="btn" style="display:inline-flex;align-items:center">파일에서 가져오기<input type="file" id="fileIn" accept=".json,application/json,text/plain" hidden></label></div></div>
-    <p class="note" id="xferMsg" aria-live="polite"></p>
-  </div>
-</aside>
-
+<h1 class="ttl">관세법 기출</h1>
 <main>
 <style>
 .qtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
@@ -147,8 +96,57 @@ h1{font-size:clamp(28px,4vw,38px);line-height:1.08;letter-spacing:-.02em;margin:
 .src{font-size:13px;color:var(--mute);margin-top:28px}
 </style>
 <div id="q" aria-live="polite"><p class="empty">문제를 불러오는 중…</p></div>
-<p class="src">문제·정답·해설: 「관세법 단원별 기출문제 · 제1장 총칙」 PDF를 그대로 옮겼어요. 기록은 이 태블릿 안에 저장돼요. 다른 기기로 옮기려면 "기록 코드 복사"를 써 주세요.</p>
 </main>
+<aside class="side">
+  <div class="card">
+    <div class="omrhead"><span>답안지</span><span><b id="solved">0</b> / <span id="total">72</span> 풀이 · 정답률 <b id="rate">–</b></span></div>
+    <div class="chips" id="secChips" role="group" aria-label="단원"></div>
+    <div class="chips" id="modeChips" role="group" aria-label="필터"></div>
+    <div class="grid" id="grid"></div>
+    <div class="legend"><span><i></i>안 푼 문제</span><span><i style="background:var(--ok);border-color:var(--ok)"></i>맞힘</span><span><i style="background:var(--bad);border-color:var(--bad)"></i>틀림</span><span><i style="background:#f2b705;border-color:#f2b705"></i>별표</span></div>
+  </div>
+</aside>
+<aside class="side2">
+  <style>
+  .stats{margin:0}
+  .stats h2,.pat h2{font-size:17px;margin:0 0 10px}
+  .row{display:grid;grid-template-columns:9.2em minmax(0,1fr) 4.6em;gap:10px;align-items:center;font-size:14px;margin-bottom:8px}
+  .bar{height:10px;border-radius:5px;background:var(--omr2);overflow:hidden}.bar span{display:block;height:100%;background:var(--ink)}
+  .row .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mute)}
+  .pat{margin:0}
+  .btn{border:1.5px solid var(--ink);background:var(--bg);border-radius:10px;padding:10px 16px;min-height:44px;font-weight:500}
+  .btn.pri{background:var(--ink);color:var(--bg)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .ai{white-space:pre-wrap;font-size:15px;margin-top:10px}
+  .note{font-size:13px;color:var(--mute);margin:8px 0 0}
+  </style>
+  <div class="card stats"><h2>단원별 정답률</h2><div id="stats"></div><p class="note">가장 최근에 푼 결과 기준이에요.</p>
+    <div style="margin-top:14px;border-top:1px dashed var(--omr2);padding-top:12px">
+      <button class="btn" id="rsToggle">처음부터 다시 풀기</button>
+      <div id="rsBox" hidden style="margin-top:12px">
+        <p class="note" style="margin:0 0 8px">고른 범위의 풀이 기록을 지우고 안 푼 상태로 되돌려요.</p>
+        <div style="display:grid;gap:6px;font-size:15px">
+          <label><input type="radio" name="rsScope" value="0" checked> 전체 72문제</label>
+          <label id="rsSecLab"><input type="radio" name="rsScope" value="sec"> <span id="rsSecName">현재 단원</span>만</label>
+          <label><input type="checkbox" id="rsStar" checked> 별표는 남기기</label>
+        </div>
+        <div class="actions" style="margin-top:10px"><button class="btn pri" id="rsGo">초기화</button><button class="btn" id="rsCancel">취소</button></div>
+      </div>
+      <p class="note" id="rsMsg" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="card pat"><h2>오답 분석은 온라인에서</h2>
+    <p class="note" style="margin:0 0 10px">Claude 오답 분석은 인터넷이 될 때만 쓸 수 있어요. "기록 코드 복사"를 누른 뒤 claude.ai 페이지의 "기록 가져오기"에 붙여 넣으면, 여기서 푼 기록으로 바로 분석을 받을 수 있어요.</p>
+    <a class="btn" style="display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)" href="https://claude.ai/artifact/Qwki56tp1NskD1fwtGVZRF" target="_blank" rel="noopener">claude.ai 페이지 열기</a>
+  </div>
+  <div class="card pat" id="xfer"><h2>기록 옮기기</h2>
+    <p class="note" style="margin:0 0 10px">태블릿 오프라인 앱과 이 페이지의 풀이 기록을 주고받아요. 한쪽에서 기록 코드를 복사해 다른 쪽에 붙여 넣으면, 문제마다 더 최근 기록으로 합쳐져요.</p>
+    <div class="actions"><button class="btn" id="expBtn">기록 코드 복사</button><button class="btn" id="fileBtn">파일로 저장</button><button class="btn" id="impToggle">기록 가져오기</button></div>
+    <div id="impBox" hidden style="margin-top:10px"><textarea id="impText" rows="4" placeholder="복사한 기록 코드를 여기에 붙여 넣어요" style="width:100%;font:14px/1.5 inherit;border:1.5px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink)"></textarea><div class="actions" style="margin-top:8px"><button class="btn pri" id="impBtn">합치기</button><label class="btn" style="display:inline-flex;align-items:center">파일에서 가져오기<input type="file" id="fileIn" accept=".json,application/json,text/plain" hidden></label></div></div>
+    <p class="note" id="xferMsg" aria-live="polite"></p>
+  </div>
+</aside>
+
 </div>
 <nav class="nav"><button class="btn" id="prev">이전</button><span class="pos" id="pos"></span><button class="btn pri" id="next">다음</button></nav>
 
@@ -204,7 +202,7 @@ function go(id,quiet){
   cur=id;view={picked:null,done:false,show:false};
   if(id)lsSet('last',{id,sec,mode});
   render();
-  if(!quiet&&window.innerWidth<900)$('q').scrollIntoView({block:'start',behavior:'smooth'});
+  if(!quiet)$('q').scrollIntoView({block:'start',behavior:'smooth'});
 }
 
 /* ---------- problem rendering ---------- */
@@ -230,7 +228,7 @@ function render(){
   if(p.box.length)h+=`<div class="box">${p.box.map(b=>`<p>${b.t==='i'?hang(b.x):esc(b.x)}</p>`).join('')}</div>`;
   if(done(cur)&&!answered)h+=`<p class="past">지난 기록: ${r.n}번 풀어서 ${r.w}번 틀림 · 최근 ${r.ok?'맞힘':'틀림'} <button id="showPast">지난 풀이 보기</button></p>`;
   h+=`<div class="choices">${p.ch.map((c,i)=>{const n=i+1;let cls='';if(answered){if(n===p.ans)cls='isans';else if(n===picked)cls='iswrong'}return `<button class="ch ${cls}" data-n="${n}" aria-pressed="${!answered&&view.picked===n}" ${answered?'disabled':''}><span class="n">${n}</span><span>${esc(c)}</span></button>`}).join('')}</div>`;
-  if(!answered)h+=`<div class="actions"><button class="btn pri" id="submit" ${view.picked?'':'disabled'}>채점하기</button><span class="note" style="margin:0">답을 고른 뒤 채점을 눌러요</span></div>`;
+  if(!answered)h+=`<div class="actions"><button class="btn pri" id="submit" ${view.picked?'':'disabled'}>채점하기</button></div>`;
   else{
     const ok=picked===p.ans;
     h+=`<div class="verdict ${ok?'ok':'bad'}"><span class="mk">${ok?'○':'×'}</span>${ok?'정답':'오답'}${ok?'':` <span style="font-size:17px;font-weight:500">· 정답 ${CIRC[p.ans-1]}, 고른 답 ${CIRC[picked-1]}</span>`}</div>`;
@@ -307,7 +305,7 @@ async function boot(){
   if(last&&BY[last.id]){sec=last.sec||0;mode=last.mode||'all'}
   rebuild(false);
   if(last&&BY[last.id]&&list.some(p=>p.id===last.id))go(last.id,true);
-  if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('offl').textContent='· 오프라인 준비됨'}).catch(()=>{})}
+  if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
   try{navigator.storage?.persist?.()}catch(e){}
 }
 $('fileBtn').addEventListener('click',()=>{const d=new Date(),n=`관세법기록_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([exportCode()],{type:'application/json'}));a.download=n;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);$('xferMsg').textContent=n+' 파일로 저장했어요.'});

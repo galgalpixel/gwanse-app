@@ -1,5 +1,5 @@
 // 파일을 고쳐서 다시 올릴 때는 아래 버전 숫자를 올려 주세요.
-const CACHE = 'gw-cheomjeom-v3';
+const CACHE = 'gw-cheomjeom-v4';
 const FILES = ['./', 'index.html', 'data.json', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png'];
 
 self.addEventListener('install', e => {
