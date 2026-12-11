@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>관세법 기출 채점</title>
+<title>관세01장</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#d23f5e">
 <link rel="icon" href="icon-192.png">
@@ -76,7 +76,21 @@ h1{font-size:clamp(28px,4vw,38px);line-height:1.08;letter-spacing:-.02em;margin:
   .ai{white-space:pre-wrap;font-size:15px;margin-top:10px}
   .note{font-size:13px;color:var(--mute);margin:8px 0 0}
   </style>
-  <div class="card stats"><h2>단원별 정답률</h2><div id="stats"></div><p class="note">가장 최근에 푼 결과 기준이에요.</p></div>
+  <div class="card stats"><h2>단원별 정답률</h2><div id="stats"></div><p class="note">가장 최근에 푼 결과 기준이에요.</p>
+    <div style="margin-top:14px;border-top:1px dashed var(--omr2);padding-top:12px">
+      <button class="btn" id="rsToggle">처음부터 다시 풀기</button>
+      <div id="rsBox" hidden style="margin-top:12px">
+        <p class="note" style="margin:0 0 8px">고른 범위의 풀이 기록을 지우고 안 푼 상태로 되돌려요.</p>
+        <div style="display:grid;gap:6px;font-size:15px">
+          <label><input type="radio" name="rsScope" value="0" checked> 전체 72문제</label>
+          <label id="rsSecLab"><input type="radio" name="rsScope" value="sec"> <span id="rsSecName">현재 단원</span>만</label>
+          <label><input type="checkbox" id="rsStar" checked> 별표는 남기기</label>
+        </div>
+        <div class="actions" style="margin-top:10px"><button class="btn pri" id="rsGo">초기화</button><button class="btn" id="rsCancel">취소</button></div>
+      </div>
+      <p class="note" id="rsMsg" aria-live="polite"></p>
+    </div>
+  </div>
   <div class="card pat"><h2>오답 분석은 온라인에서</h2>
     <p class="note" style="margin:0 0 10px">Claude 오답 분석은 인터넷이 될 때만 쓸 수 있어요. 아래 "기록 코드 복사"를 누른 뒤 claude.ai 페이지의 "기록 가져오기"에 붙여 넣으면, 여기서 푼 기록으로 바로 분석을 받을 수 있어요.</p>
     <a class="btn" style="display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)" href="https://claude.ai/artifact/Qwki56tp1NskD1fwtGVZRF" target="_blank" rel="noopener">claude.ai 페이지 열기</a>
@@ -236,7 +250,7 @@ $('q').addEventListener('click',e=>{
     save(keyOf(cur),recs[cur]);view.done=true;render();return}
   if(t.id==='showPast'){view.show=true;render();return}
   if(t.id==='retry'){view={picked:null,done:false,show:false};render();return}
-  if(t.id==='star'){const o=recs[cur]||{pid:cur,n:0,w:0};recs[cur]={...o,s:!o.s};save(keyOf(cur),recs[cur]);render();return}
+  if(t.id==='star'){const o=recs[cur]||{pid:cur,n:0,w:0};recs[cur]={...o,s:!o.s,t:Date.now()};save(keyOf(cur),recs[cur]);render();return}
 });
 
 /* ---------- record transfer ---------- */
@@ -249,7 +263,7 @@ function mergeIn(text){
   for(const [pid,r] of Object.entries(inc.recs)){
     if(!BY[pid]||!r||typeof r!=='object')continue;
     const o=recs[pid];let m;
-    if(!o)m=r;else{const nw=(+r.t||0)>(+o.t||0)?r:o,od=nw===r?o:r;m={...od,...nw,n:Math.max(+o.n||0,+r.n||0),w:Math.max(+o.w||0,+r.w||0)};if(!nw.ai&&od.ai){m.ai=od.ai;m.aiC=od.aiC}}
+    if(!o)m=r;else{const nw=(+r.t||0)>(+o.t||0)?r:o,od=nw===r?o:r;m={...nw};if(!nw.ai&&od.ai&&+nw.n>0){m.ai=od.ai;m.aiC=od.aiC}}
     m=tidy(pid,m);
     if(JSON.stringify(m)!==JSON.stringify(o?tidy(pid,o):null)){recs[pid]=m;save(keyOf(pid),m);n++}
   }
@@ -259,6 +273,29 @@ function doImport(text){const n=mergeIn(text);$('xferMsg').textContent=n<0?'기�
 $('expBtn').addEventListener('click',async()=>{const c=exportCode();try{await navigator.clipboard.writeText(c);$('xferMsg').textContent='기록 코드를 복사했어요. 다른 쪽의 "기록 가져오기"에 붙여 넣으세요.'}catch(e){$('impBox').hidden=false;$('impText').value=c;$('impText').select();$('xferMsg').textContent='자동 복사가 막혀서 아래 칸에 코드를 띄웠어요. 길게 눌러 전체 복사해 주세요.'}});
 $('impToggle').addEventListener('click',()=>{$('impBox').hidden=!$('impBox').hidden;if(!$('impBox').hidden)$('impText').focus()});
 $('impBtn').addEventListener('click',()=>doImport($('impText').value));
+
+/* ---------- reset ---------- */
+let undo=null;
+function rsSync(){const s=sec?D.sections.find(x=>x.n===sec):null;$('rsSecLab').hidden=!s;if(s)$('rsSecName').textContent=s.n+'절 '+s.t.replace(/\(.*\)/,'');if(!s)document.querySelector('input[name=rsScope][value="0"]').checked=true}
+$('rsToggle').addEventListener('click',()=>{$('rsBox').hidden=!$('rsBox').hidden;rsSync();$('rsMsg').textContent=''});
+$('rsCancel').addEventListener('click',()=>{$('rsBox').hidden=true});
+$('rsGo').addEventListener('click',()=>{
+  const one=document.querySelector('input[name=rsScope]:checked').value==='sec'&&sec;
+  const keep=$('rsStar').checked,now=Date.now(),snap={};let n=0;
+  for(const p of P){
+    if(one&&p.sec!==sec)continue;
+    const r=recs[p.id];if(!r||(!done(p.id)&&(keep||!r.s)))continue;
+    snap[p.id]=r;n++;
+    const m={pid:p.id,n:0,w:0,t:now,s:keep&&!!r.s,ok:false};
+    recs[p.id]=m;save(keyOf(p.id),m);
+  }
+  $('rsBox').hidden=true;
+  if(!n){$('rsMsg').textContent='지울 기록이 없어요.';return}
+  undo=snap;
+  $('rsMsg').innerHTML=`${one?esc(sec+'절'):'전체'} ${n}문제를 처음 상태로 되돌렸어요. <button class="btn" id="rsUndo" style="min-height:36px;padding:4px 12px;margin-left:4px">되돌리기</button>`;
+  mode='all';rebuild(false);
+});
+$('rsMsg').addEventListener('click',e=>{if(e.target.id!=='rsUndo'||!undo)return;for(const [pid,r] of Object.entries(undo)){const m={...r,t:Date.now()};recs[pid]=m;save(keyOf(pid),m)}undo=null;$('rsMsg').textContent='초기화를 취소했어요.';rebuild(true);if(cur)render()});
 /* ---------- boot ---------- */
 async function boot(){
   try{
